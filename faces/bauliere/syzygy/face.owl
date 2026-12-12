@@ -1,0 +1,142 @@
+face "SYZYGY" {
+  // Instagram: @Bauliere_
+  // Adaptations of React Bits visual effects. See README.md for credits and terms.
+  meta { owl: 22; description: "Animated phosphor patterns, scanning lines and tap-to-tune channels."; version: "1.0.0"; license: "Fausto Personal Use / React Bits"; category: "fun" }
+  // MIT + Commons Clause License Condition v1.0
+  //
+  // Copyright (c) 2026 David Haz
+  //
+  // Permission is hereby granted, free of charge, to any person obtaining a copy
+  // of this software and associated documentation files (the "Software"), to deal
+  // in the Software without restriction, including without limitation the rights
+  // to use, copy, modify, merge, publish, and distribute the Software **as part of an application, website, or product**, subject to the following conditions:
+  //
+  // The above copyright notice and this permission notice shall be included in all
+  // copies or substantial portions of the Software.
+  //
+  // ## Commons Clause Restriction
+  //
+  // You may use this Software, including for any commercial purpose, **so long as you do not sell, sublicense, or redistribute the components themselves-whether alone, in a bundle, or as a ported version.**
+  //
+  // The same restriction covers the React Bits tools (Background Studio, Texture Lab, Shape Magic, Center Stage, Sound Lab and any tools added later) and the sounds in the sound library. **You may not sell, sublicense, or redistribute the tools or the sounds themselves, or offer the tools or a substantially similar copy of them as a hosted service-whether alone, in a bundle, or as a ported version.**
+  //
+  // What you make with the tools is yours to use. You can use exported code, images, videos, and audio files in any personal or commercial application, website, or product, including paid ones. **You may not sell or redistribute the exports on their own, either individually or as the product itself, such as a sound, texture, background, or template pack.**
+  //
+  // ## No Warranty
+  //
+  // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  // AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  // SOFTWARE.
+  asset coverArt = base64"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"
+  source modes = android.modes
+  edge: true
+  statusBar: true
+  padding: 0
+  fps: modes.saver ? 10 : 24
+  state t = 0
+  every frame { t = t + dt }
+  state channel = [0, 0, 0, 0]
+  state tapped = -3
+  let age = clamp((t - tapped) / 0.8, 0, 1)
+  let wave = sin(age * 3.14159265)
+  let roll = age >= 1 ? 0 : age * age * (3 - 2 * age)
+  Box {
+    fill: true
+    ripple: false
+    onTap: {
+      channel = [random() * 6.283, random() * 6.283, random() * 6.283, random() * 6.283]
+      tapped = t
+    }
+    Image { fill: true; src: coverArt; fit: cover }
+    Shader {
+      fill: true
+      fallback: #00000000
+      uniforms: { seconds: t, channelSeed: channel, roll: roll, tear: wave * 0.6, staticMix: wave * 0.75, changeGain: 1 - wave * 0.3, ink: accent, paper: background, backdrop: surface }
+      code: """
+        // React Bits CRT Warp adapted to an Android wallpaper surface.
+        uniform float4 channelSeed;
+
+        uniform float seconds;
+        uniform float roll;
+        uniform float tear;
+        uniform float staticMix;
+        uniform float changeGain;
+
+        uniform half4 ink;
+        uniform half4 paper;
+        uniform half4 backdrop;
+
+        float hash(float2 p) {
+            p = fract(p * float2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+        }
+
+        // CRT signal sampled at the center of each phosphor cell.
+        half2 cellSignal(float2 cell) {
+            float2 xy = ((cell / float2(80,25)) - 0.5) * 2.5 + 0.5;
+            float phase = 4.3 + seconds * 0.5;
+            float2 shift = 0.5 * float2(sin(phase*0.5 + channelSeed.w), cos(phase*0.25 + channelSeed.x*0.7));
+            float2 d = xy + shift;
+            d *= d;
+            float signal = 0.7*sin(0.5*xy.x + phase*0.2 + channelSeed.x)
+                + 3.0*sin(1.6*xy.y + phase*0.2 + channelSeed.y)
+                + sin(10.0*dot(xy, float2(cos(phase*0.2), sin(phase*0.5 + channelSeed.z))) + phase*0.5)
+                + 0.4*sin(sqrt(100.0*(d.x+d.y)+1.0) + phase)
+                + 0.9*sin(sqrt(dot(d,float2(75,25))+1.0) + phase)
+                - 1.4*sin(sqrt(dot(d,float2(256,25))+1.0) + phase)
+                + 0.3*sin(0.5*xy.y + xy.x + sin(phase));
+            float level = floor((0.5+0.499*sin(signal*0.3))*3.0)*0.5;
+            return half2(level, level*level);
+        }
+
+        half4 main(float2 px) {
+            float2 screen = px / size;
+            float2 aspect = float2(16.0, 9.0);
+            float cover = max(size.x / aspect.x, size.y / aspect.y);
+            float2 p = (px - size * 0.5) / (aspect * cover) * float2(2.0, -2.0);
+            float rr = dot(p, p);
+            float curvature = 2.78;
+            float bend = sqrt((curvature * curvature - 2.0) / max(0.001, curvature * curvature - rr));
+            float2 uv = p * bend * 0.5 + 0.5;
+            if (roll > 0.0) uv.y = fract(uv.y + roll);
+            float line = floor(uv.y * 200.0);
+            float tick = floor(seconds * 30.0);
+            float drift = hash(float2(line * 0.37, floor(seconds * 24.0))) - 0.5;
+            uv.x += drift * 0.0006 + tear * (sin(uv.y * 21.0 + seconds * 37.0) * 0.6
+                + hash(float2(line, tick)) - 0.5) * 0.05;
+
+            float2 grid = float2(80.0, 25.0);
+            float x = uv.x * grid.x - 0.5;
+            float centerX = floor(x) + 0.5;
+            float centerY = floor(uv.y * grid.y) + 0.5;
+            half2 a = cellSignal(float2(centerX, centerY)).rg;
+            half2 b = cellSignal(float2(centerX + 1.0, centerY)).rg;
+            half3 level = mix(half3(a.r), half3(b.r), half3(smoothstep(float3(0.36), float3(0.64),
+                fract(x) + float3(0.24, 0.0, -0.24))));
+            half scanline = half(mix(0.58, 1.13, 1.0 - abs(fract(uv.y * 200.0) * 2.0 - 1.0)));
+            half glow = mix(a.g, b.g, half(fract(x)));
+            float stripe = mod(floor(px.x * 0.5), 3.0);
+            half3 mask = half3(0.77 + 0.27 * (1.0 - step(float3(0.5), abs(stripe - float3(0.0, 1.0, 2.0)))));
+            float2 grainPixel = floor(px / max(2.0, size.y / 640.0));
+            float noise = hash(grainPixel + tick * float2(9.1, 7.7));
+            half snow = half(noise * noise * 1.22);
+            level = mix(level * scanline * mask, half3(snow), half(staticMix));
+            float blank = 1.0 - smoothstep(0.0, 0.08, min(roll, 1.0 - roll)) *
+                (1.0 - smoothstep(0.0, 0.05, min(uv.y, 1.0 - uv.y)));
+            float hum = 0.98 + 0.02 * sin((1.0 - screen.y - seconds * 0.09) * 6.2831853);
+            half gain = half(changeGain * blank * hum * (1.0 - min(rr, 1.5) * 0.14)
+                * (0.88 + 0.21 * noise));
+            half3 coverage = clamp(level * gain + glow * half(0.12), 0.0, 1.0);
+            half3 crt = dot(paper.rgb,half3(0.2126,0.7152,0.0722)) > 0.52 ? mix(paper.rgb, ink.rgb, coverage) :
+                paper.rgb + ink.rgb * coverage * (1.0 - paper.rgb);
+            return half4(mix(backdrop.rgb, crt, half(0.78)), 1.0);
+        }
+      """
+    }
+  }
+}

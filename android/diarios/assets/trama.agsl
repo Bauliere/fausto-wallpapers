@@ -1,0 +1,154 @@
+uniform shader photo;
+uniform shader matte;
+uniform float2 screenSize;
+uniform float2 photoSize;
+uniform float2 matteScale;
+uniform float seconds;
+// xy: photo coordinates, z: pulse age, w: independent shape phase.
+uniform float4 tapA;
+uniform float4 tapB;
+layout(color) uniform half4 paper;
+layout(color) uniform half4 ink;
+layout(color) uniform half4 highlight;
+uniform float lightPaper;
+
+float2 pulseAt(float4 tap, float2 uv, float2 relativeSize) {
+    float age = tap.z;
+    if (age < 0.0 || age >= 3.6) return float2(0.0);
+    float2 p = (uv - tap.xy) * relativeSize;
+    float phase = tap.w;
+    float c = cos(phase), s = sin(phase);
+    p = float2(c*p.x - s*p.y, s*p.x + c*p.y);
+    p *= float2(0.83, 1.16);
+    // Two unequal lobes, curved by a travelling ripple. The touched point stays inside.
+    p.y += 0.042 * (sin(16.0*p.x + phase + age) - sin(phase + age));
+    float d = min(length(p), length((p - float2(0.095,-0.034)) * float2(1.35,1.6)) + 0.037);
+    d += 0.015 * sin(27.0*p.x + phase) * sin(23.0*p.y - age);
+    float radius = 0.022 + (0.20 + 0.04*sin(phase)) * smoothstep(0.0,1.25,age);
+    radius *= 1.0 - 0.32 * smoothstep(1.3,1.85,age) + 0.21 * smoothstep(1.9,2.45,age);
+    float fade = smoothstep(0.0,0.16,age) * (1.0-smoothstep(2.25,3.6,age));
+    return fade * float2(1.0-smoothstep(radius*0.56,radius,d),
+                         1.0-smoothstep(0.0,0.032,abs(d-radius)));
+}
+
+float windowAt(float t, float4 times) {
+    return smoothstep(times.x,times.y,t) * (1.0-smoothstep(times.z,times.w,t));
+}
+
+float revealAt(float2 uv, float seconds) {
+    float t = mod(seconds,96.0);
+    float variation = floor(seconds/96.0);
+    float phase = variation * 2.39996;
+    float2 p = float2(uv.x,(uv.y-0.36)/0.64);
+    float bend = 0.115*sin(6.0*p.x+3.2*p.y+t*0.19+phase) + 0.045*sin(12.0*p.y-t*0.26);
+    float tilted = mix(p.x,1.0-p.x,mod(variation,2.0));
+    float axis = 0.40*tilted + 0.60*p.y + bend;
+    // Partial sweep, reverse before reaching the far shoulder.
+    float reach = 0.82 * windowAt(t,float4(1.5,10.0,10.5,18.5));
+    float sweep = smoothstep(axis-0.10,axis+0.10,reach-0.18) * smoothstep(0.0,0.18,reach);
+    // Two islands open independently and drift back into print.
+    float2 drift = float2(0.06*sin(t*0.24+phase),0.04*cos(t*0.31));
+    float d1 = length((p-float2(0.45,0.26)-drift)*float2(1.2,0.85));
+    float d2 = length((p-float2(0.64,0.78)+drift)*float2(0.95,1.22));
+    float island1 = (1.0-smoothstep(0.10,0.34,d1+bend*0.45))*windowAt(t,float4(18.0,24.0,26.0,31.5));
+    float island2 = (1.0-smoothstep(0.06,0.38,d2-bend*0.4))*windowAt(t,float4(25.5,32.0,33.0,40.0));
+    // One broad wash reaches the full original and recedes in the opposite direction.
+    float open = smoothstep(42.0,55.0,t);
+    float close = smoothstep(58.0,70.0,t);
+    float wash = smoothstep(axis-0.08,axis+0.08,1.68*open-0.32)
+               * (1.0-smoothstep(0.92-axis,1.08-axis,1.68*close-0.32));
+    float ribbonAxis = 0.65*tilted - 0.38*p.y + bend;
+    float ribbon = (1.0-smoothstep(0.04,0.23,abs(ribbonAxis-0.14-0.26*sin(t*0.28+phase))))
+                 * windowAt(t,float4(71.0,77.0,85.0,93.0));
+    return max(max(sweep,wash),max(ribbon,max(island1,island2)));
+}
+
+// Sunbeam colors from the React Bits Side Rays demo. Kept independent of Oma themes.
+const half3 amber = half3(1.0, 0.76863, 0.41961);
+const half3 ice = half3(0.58824, 0.78431, 1.0);
+
+float shaft(float angle, float center, float width) {
+    float q = (angle-center)/width;
+    return exp(-q*q);
+}
+
+float steer(float4 tap, float2 aim, float2 origin, float2 size) {
+    if (tap.z < 0.0 || tap.z >= 3.6) return 0.0;
+    float2 target = origin + tap.xy*size;
+    float gate = smoothstep(0.0,0.45,tap.z)*(1.0-smoothstep(1.4,3.6,tap.z));
+    return 0.065*clamp((target.x-aim.x)/screenSize.x,-0.6,0.6)*gate;
+}
+
+half3 sideLight(float2 pixel, float2 origin, float2 size) {
+    float2 source = screenSize*float2(1.035,-0.035);
+    float2 aim = origin + size*float2(0.49,0.435);
+    float2 axis = normalize(aim-source);
+    float2 travel = pixel-source;
+    float angle = atan(axis.x*travel.y-axis.y*travel.x, dot(axis,travel));
+    float time = seconds*0.0490873852; // One phase per 128 s, continuous at the scene loop.
+    angle += 0.024*sin(3.0*time)+0.013*sin(7.0*time+0.3);
+    angle += steer(tapA,aim,origin,size) + steer(tapB,aim,origin,size);
+    float distance = length(travel)/screenSize.y;
+    float fade = exp(-2.65*distance);
+    // An extended source blends the beams near the corner. The outer envelope
+    // fades faster than the inner streaks so there is still depth by the portrait.
+    float across = (axis.x*travel.y-axis.y*travel.x)/screenSize.y;
+    float along = dot(travel,axis)/screenSize.y;
+    float penumbra = 0.087 + 0.34*max(along,0.0);
+    float drift = sin(3.0*time+distance*5.0);
+    float veil = shaft(across,0.026*along*drift,penumbra);
+    float halo = veil * exp(-3.6*distance);
+    float softness = 0.045*exp(-4.0*distance);
+    float core = shaft(angle,0.025*sin(5.0*time)+0.015*drift,0.080+softness);
+    float blue = shaft(angle,-0.175+0.03*sin(4.0*time),0.16+softness)
+               + 0.70*shaft(angle,0.29+0.04*cos(3.0*time),0.145+softness);
+    float glint = 0.86+0.14*sin(8.0*time+0.8);
+    float glow = exp(-8.0*distance);
+    half3 base = half3(0.065,0.055,0.082);
+    half3 pearl = mix(mix(amber,ice,0.70), half3(1.0), 0.46);
+    half3 direct = fade*(mix(amber,pearl,0.35)*core*0.58*glint + ice*0.56*blue);
+    half3 light = direct + pearl*(1.30*halo+1.12*glow);
+    return base + (1.0-base)*(1.0-exp(-light));
+}
+
+half4 main(float2 pixel) {
+    float scale = min(1.0 * screenSize.x / photoSize.x, 1.33 * screenSize.y / photoSize.y);
+    float2 size = photoSize * scale;
+    float2 origin = float2((screenSize.x - size.x) * 0.5, screenSize.y - size.y);
+    half3 location = sideLight(pixel, origin, size);
+    float2 pos = (pixel - origin) / scale;
+    float2 uv = pos / photoSize;
+    if (min(uv.x, uv.y) < 0.0 || max(uv.x, uv.y) > 1.0) return half4(location, 1.0);
+    half alpha = matte.eval(pos * matteScale).r;
+    if (alpha <= 0.0) return half4(location, 1.0);
+
+    // Rotate the screen around the photo so the printed dots stay anchored.
+    float pitch = max(3.0, min(screenSize.x, screenSize.y) / 78.0);
+    float2 grid = float2(pos.x + pos.y, pos.y - pos.x) * (0.70710678 * scale / pitch);
+    float2 cell = fract(grid) - 0.5;
+    float2 center = pos - float2(cell.x - cell.y, cell.x + cell.y) * (0.70710678 * pitch / scale);
+    half3 sampleRgb = photo.eval(center).rgb;
+    float value = dot(sampleRgb, half3(0.2126, 0.7152, 0.0722));
+    float density = mix(value, 1.0 - value, lightPaper);
+    float tone = smoothstep(0.045, 0.92, density);
+    float radius = mix(0.025, 0.50, tone);
+
+    float2 relativeSize = size / min(screenSize.x, screenSize.y);
+    float2 pulse = max(pulseAt(tapA, uv, relativeSize), pulseAt(tapB, uv, relativeSize));
+    float reveal = max(revealAt(uv, seconds) * (1.0 - 0.78 * pulse.y), pulse.x);
+    float aa = 0.65 / pitch;
+    float coverage = 1.0 - smoothstep(radius - aa, radius + aa,
+                                       length(cell) - 0.82 * reveal);
+    half3 pigment = mix(ink.rgb, highlight.rgb, smoothstep(0.18, 0.93, density));
+    // Catch a little fixed-color light on the printed edge facing the source.
+    float2 towardSource = normalize(screenSize*float2(1.035,-0.035)-pixel);
+    float2 stepUV = towardSource * max(2.0, 0.006*size.x) / scale;
+    float rim = max(0.0, alpha-matte.eval((pos+stepUV)*matteScale).r);
+    half3 bounce = 0.85*rim*location;
+    pigment += (1.0-pigment)*bounce;
+    half3 visible = mix(pigment, photo.eval(pos).rgb, smoothstep(0.04, 0.97, reveal));
+    // The opaque paper under the dots keeps the figure present in every phase.
+    half3 printBase = mix(location, paper.rgb, 0.83);
+    printBase += (1.0-printBase)*bounce;
+    return half4(mix(location, mix(printBase, visible, coverage), alpha), 1.0);
+}

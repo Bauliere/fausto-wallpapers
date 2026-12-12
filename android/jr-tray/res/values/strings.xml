@@ -1,0 +1,6 @@
+<!-- Instagram: @Bauliere_ -->
+<resources>
+    <string name="name">Jr Tray</string>
+    <string name="description">Retrato en semitono con rayos de luz laterales</string>
+    <string name="picker_error">Android no pudo abrir la vista previa del fondo animado.</string>
+</resources>

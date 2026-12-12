@@ -1,0 +1,6 @@
+<resources>
+    <!-- Instagram: @Bauliere_ -->
+    <string name="name">Fausto · Fondos diarios</string>
+    <string name="description">SYZYGY y Jr Tray · Rotación diaria a las 5:00</string>
+    <string name="picker_error">Android no pudo abrir la vista previa del fondo animado.</string>
+</resources>

@@ -1,0 +1,61 @@
+// React Bits CRT Warp adapted to an Android wallpaper surface.
+uniform shader signalTexture;
+uniform float2 screenSize;
+uniform float seconds;
+uniform float roll;
+uniform float tear;
+uniform float staticMix;
+uniform float changeGain;
+uniform float lightMode;
+layout(color) uniform half4 ink;
+layout(color) uniform half4 paper;
+layout(color) uniform half4 backdrop;
+
+float hash(float2 p) {
+    p = fract(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+half4 main(float2 px) {
+    float2 screen = px / screenSize;
+    float2 aspect = float2(16.0, 9.0);
+    float cover = max(screenSize.x / aspect.x, screenSize.y / aspect.y);
+    float2 p = (px - screenSize * 0.5) / (aspect * cover) * float2(2.0, -2.0);
+    float rr = dot(p, p);
+    float curvature = 2.78;
+    float bend = sqrt((curvature * curvature - 2.0) / max(0.001, curvature * curvature - rr));
+    float2 uv = p * bend * 0.5 + 0.5;
+    if (roll > 0.0) uv.y = fract(uv.y + roll);
+    float line = floor(uv.y * 200.0);
+    float tick = floor(seconds * 30.0);
+    float drift = hash(float2(line * 0.37, floor(seconds * 24.0))) - 0.5;
+    uv.x += drift * 0.0006 + tear * (sin(uv.y * 21.0 + seconds * 37.0) * 0.6
+        + hash(float2(line, tick)) - 0.5) * 0.05;
+
+    float2 grid = float2(80.0, 25.0);
+    float x = uv.x * grid.x - 0.5;
+    float centerX = floor(x) + 0.5;
+    float centerY = floor(uv.y * grid.y) + 0.5;
+    half2 a = signalTexture.eval(float2(centerX, centerY)).rg;
+    half2 b = signalTexture.eval(float2(centerX + 1.0, centerY)).rg;
+    half3 level = mix(half3(a.r), half3(b.r), half3(smoothstep(float3(0.36), float3(0.64),
+        fract(x) + float3(0.24, 0.0, -0.24))));
+    half scanline = half(mix(0.58, 1.13, 1.0 - abs(fract(uv.y * 200.0) * 2.0 - 1.0)));
+    half glow = mix(a.g, b.g, half(fract(x)));
+    float stripe = mod(floor(px.x * 0.5), 3.0);
+    half3 mask = half3(0.77 + 0.27 * (1.0 - step(float3(0.5), abs(stripe - float3(0.0, 1.0, 2.0)))));
+    float2 grainPixel = floor(px / max(2.0, screenSize.y / 640.0));
+    float noise = hash(grainPixel + tick * float2(9.1, 7.7));
+    half snow = half(noise * noise * 1.22);
+    level = mix(level * scanline * mask, half3(snow), half(staticMix));
+    float blank = 1.0 - smoothstep(0.0, 0.08, min(roll, 1.0 - roll)) *
+        (1.0 - smoothstep(0.0, 0.05, min(uv.y, 1.0 - uv.y)));
+    float hum = 0.98 + 0.02 * sin((1.0 - screen.y - seconds * 0.09) * 6.2831853);
+    half gain = half(changeGain * blank * hum * (1.0 - min(rr, 1.5) * 0.14)
+        * (0.88 + 0.21 * noise));
+    half3 coverage = clamp(level * gain + glow * half(0.12), 0.0, 1.0);
+    half3 crt = lightMode > 0.5 ? mix(paper.rgb, ink.rgb, coverage) :
+        paper.rgb + ink.rgb * coverage * (1.0 - paper.rgb);
+    return half4(mix(backdrop.rgb, crt, half(0.78)), 1.0);
+}

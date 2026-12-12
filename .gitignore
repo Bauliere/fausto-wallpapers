@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.apk
+*.jks
+*.p12
+*.keystore
+*.dpapi
+.env
+.env.*
+local.properties
+build/

@@ -1,0 +1,6 @@
+<!-- Instagram: @Bauliere_ -->
+<resources>
+    <string name="name">SYZYGY</string>
+    <string name="description">Fondo CRT animado para Omalauncher</string>
+    <string name="picker_error">Android no pudo abrir la vista previa del fondo animado.</string>
+</resources>
